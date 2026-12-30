@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { initialLanguage, LanguageContext, useMessages } from './i18n';
 import { useState } from 'react';
 import CreatePaste from './components/CreatePaste';
 import RetrievePaste from './components/RetrievePaste';
@@ -15,6 +17,7 @@ function wasJustDeleted(): boolean {
 }
 
 function Home() {
+  const t = useMessages();
   const [activeTab, setActiveTab] = useState<Tab>('retrieve');
   const [showDeletedNotice, setShowDeletedNotice] = useState(wasJustDeleted);
 
@@ -23,7 +26,7 @@ function Home() {
       <div className="home-header">
         {showDeletedNotice && (
           <p className="notice" onAnimationEnd={() => setShowDeletedNotice(false)}>
-            Paste deleted
+            {t.deleted}
           </p>
         )}
         <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
@@ -34,6 +37,14 @@ function Home() {
 }
 
 function App() {
+  const [language, setLanguage] = useState(initialLanguage);
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try {
+      localStorage.setItem('language', language);
+    } catch { /* The selection still works for this page. */ }
+  }, [language]);
+
   const path = window.location.pathname;
 
   let content;
@@ -45,10 +56,18 @@ function App() {
   }
 
   return (
-    <>
+    <LanguageContext.Provider value={language}>
+      <div className="languages" role="group" aria-label={language === 'ru' ? 'Язык' : 'Language'}>
+        {(['en', 'ru'] as const).map(code => (
+          <button key={code} type="button" lang={code} aria-pressed={language === code}
+            aria-label={code === 'ru' ? 'Русский' : 'English'} onClick={() => setLanguage(code)}>
+            {code.toUpperCase()}
+          </button>
+        ))}
+      </div>
       {content}
       <Footer />
-    </>
+    </LanguageContext.Provider>
   );
 }
 

@@ -1,3 +1,4 @@
+import { useMessages } from '../i18n';
 import { useEffect, useState } from 'react';
 import { deletePaste, getPaste, getPasteImage, type Paste } from '../api/client';
 
@@ -9,6 +10,7 @@ interface LoadedImage {
 }
 
 export default function ViewPaste({ slug }: { slug: string }) {
+  const t = useMessages();
   const [status, setStatus] = useState<Status>('loading');
   const [paste, setPaste] = useState<Paste | null>(null);
   const [image, setImage] = useState<LoadedImage | null>(null);
@@ -99,9 +101,9 @@ export default function ViewPaste({ slug }: { slug: string }) {
     return (
       <div className="page page-view">
         <div className="center-panel">
-          <p className="not-found-message">This paste has expired or doesn't exist</p>
+          <p className="not-found-message">{t.expired}</p>
           <a className="btn btn-accent" href="/">
-            Create a new paste
+            {t.newPaste}
           </a>
         </div>
       </div>
@@ -113,15 +115,15 @@ export default function ViewPaste({ slug }: { slug: string }) {
   return (
     <div className="page page-view">
       <div className="slug-display">{slug}</div>
-      <p className="expiry-note">Expires in ~5 minutes</p>
+      <p className="expiry-note">{t.expiry}</p>
 
       {isImage ? (
         <div className="paste-image-frame">
           {image ? (
-            <img className="paste-image" src={image.url} alt="Shared screenshot" />
+            <img className="paste-image" src={image.url} alt={t.shared} />
           ) : (
             <p className="paste-image-status">
-              {imageFailed ? "This image couldn't be loaded" : 'Loading image...'}
+              {imageFailed ? t.imageError : t.loading}
             </p>
           )}
         </div>
@@ -136,15 +138,15 @@ export default function ViewPaste({ slug }: { slug: string }) {
           onClick={copyContent}
           disabled={isImage && !image}
         >
-          {copied ? 'Copied!' : isImage ? 'Copy image' : 'Copy content'}
+          {copied ? t.copied : isImage ? t.copyImage : t.copyText}
         </button>
         {isImage && (
           <button type="button" className="btn btn-ghost" onClick={downloadImage} disabled={!image}>
-            Download
+            {t.download}
           </button>
         )}
         <button type="button" className="btn btn-ghost" onClick={handleDelete} disabled={deleting}>
-          {deleting ? 'Deleting...' : 'Delete paste'}
+          {deleting ? t.deleting : t.delete}
         </button>
       </div>
     </div>

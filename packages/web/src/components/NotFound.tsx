@@ -1,10 +1,12 @@
+import { useMessages } from '../i18n';
 export default function NotFound() {
+  const t = useMessages();
   return (
     <div className="page page-view">
       <div className="center-panel">
-        <p className="not-found-message">Page not found</p>
+        <p className="not-found-message">{t.notFound}</p>
         <a className="btn btn-accent" href="/">
-          Back to home
+          {t.home}
         </a>
       </div>
     </div>

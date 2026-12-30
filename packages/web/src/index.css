@@ -67,11 +67,37 @@ a {
 
 /* Home — tabs */
 
+.languages {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 20px 0;
+}
+
+.languages button {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.languages button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+
+.languages button:hover {
+  color: var(--text);
+}
+
 .home-header {
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: 24px 20px 0;
+  padding: 0 20px;
 }
 
 .tab-bar {

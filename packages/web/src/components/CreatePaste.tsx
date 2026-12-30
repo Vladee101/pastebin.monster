@@ -1,3 +1,4 @@
+import { useMessages } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createImagePaste, createPaste, PasteError } from '../api/client';
 
@@ -13,19 +14,20 @@ interface PendingImage {
   height: number;
 }
 
-function formatBytes(bytes: number): string {
+function formatBytes(bytes: number, t: ReturnType<typeof useMessages>): string {
   return bytes < 1024 * 1024
-    ? `${Math.round(bytes / 1024)} KB`
-    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    ? `${Math.round(bytes / 1024)} ${t.kb}`
+    : `${(bytes / (1024 * 1024)).toFixed(1)} ${t.mb}`;
 }
 
 export default function CreatePaste() {
+  const t = useMessages();
   const [content, setContent] = useState('');
   const [image, setImage] = useState<PendingImage | null>(null);
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const [slug, setSlug] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<'' | 'png' | 'invalid' | 'large' | 'failed' | number>('');
   const [copied, setCopied] = useState<'link' | 'slug' | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -42,11 +44,11 @@ export default function CreatePaste() {
   const acceptImage = useCallback(
     async (blob: Blob) => {
       if (blob.type !== 'image/png') {
-        setError('Only PNG images are supported');
+        setError('png');
         return;
       }
       if (blob.size > MAX_IMAGE_BYTES) {
-        setError(`That image is ${formatBytes(blob.size)}. The limit is 5 MB.`);
+        setError(blob.size);
         return;
       }
 
@@ -54,7 +56,7 @@ export default function CreatePaste() {
       try {
         bitmap = await createImageBitmap(blob);
       } catch {
-        setError("That PNG couldn't be read");
+        setError('invalid');
         return;
       }
 
@@ -122,8 +124,8 @@ export default function CreatePaste() {
     } catch (err) {
       setError(
         err instanceof PasteError && err.status === 413
-          ? 'That image is over the 5 MB limit'
-          : 'Could not create paste. Try again.',
+          ? 'large'
+          : 'failed',
       );
       setStatus('idle');
     }
@@ -153,16 +155,16 @@ export default function CreatePaste() {
           <div className="full-url">{url}</div>
           <div className="button-row">
             <button type="button" className="btn btn-accent" onClick={() => copy(`https://${url}`, 'link')}>
-              {copied === 'link' ? 'Copied!' : 'Copy link'}
+              {copied === 'link' ? t.copied : t.copyLink}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => copy(slug, 'slug')}>
-              {copied === 'slug' ? 'Copied!' : 'Copy slug'}
+              {copied === 'slug' ? t.copied : t.copySlug}
             </button>
           </div>
           <button type="button" className="btn btn-ghost" onClick={handleReset}>
-            Create another
+            {t.another}
           </button>
-          <p className="hint">Link expires 5 minutes after last view</p>
+          <p className="hint">{t.ttl}</p>
         </div>
       </div>
     );
@@ -180,13 +182,13 @@ export default function CreatePaste() {
     >
       {image ? (
         <div className="image-preview">
-          <img className="image-preview-thumb" src={image.url} alt="Pasted screenshot" />
+          <img className="image-preview-thumb" src={image.url} alt={t.preview} />
           <button
             type="button"
             className="image-preview-clear"
             onClick={clearImage}
             disabled={status === 'submitting'}
-            aria-label="Remove image"
+            aria-label={t.remove}
           >
             ×
           </button>
@@ -194,7 +196,7 @@ export default function CreatePaste() {
       ) : (
         <textarea
           className="paste-input"
-          placeholder="Paste text, code, or a PNG screenshot"
+          placeholder={t.placeholder}
           value={content}
           onChange={(e) => setContent(e.target.value.slice(0, MAX_LENGTH))}
           disabled={status === 'submitting'}
@@ -204,7 +206,7 @@ export default function CreatePaste() {
       <div className="create-footer">
         <span className="char-counter">
           {image ? (
-            `PNG · ${image.width}×${image.height} · ${formatBytes(image.blob.size)}`
+            `PNG · ${image.width}×${image.height} · ${formatBytes(image.blob.size, t)}`
           ) : (
             <>
               {content.length} / {MAX_LENGTH} ·{' '}
@@ -213,7 +215,7 @@ export default function CreatePaste() {
                 className="link-button"
                 onClick={() => fileInputRef.current?.click()}
               >
-                attach a PNG
+                {t.attach}
               </button>
             </>
           )}
@@ -224,7 +226,7 @@ export default function CreatePaste() {
           onClick={handleSubmit}
           disabled={status === 'submitting' || (!image && !content.trim())}
         >
-          {status === 'submitting' ? 'Creating...' : 'Create paste'}
+          {status === 'submitting' ? t.creating : t.submit}
         </button>
       </div>
       <input
@@ -238,7 +240,11 @@ export default function CreatePaste() {
           e.target.value = '';
         }}
       />
-      {error && <p className="error-message">{error}</p>}
+      {error && <p className="error-message">
+        {typeof error === 'number'
+          ? t.sizeError(formatBytes(error, t))
+          : t[error]}
+      </p>}
     </div>
   );
 }

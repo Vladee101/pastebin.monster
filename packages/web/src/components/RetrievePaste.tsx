@@ -1,17 +1,19 @@
+import { useMessages } from '../i18n';
 import { useState, type KeyboardEvent } from 'react';
 
 export default function RetrievePaste() {
+  const t = useMessages();
   const [adjective, setAdjective] = useState('');
   const [noun, setNoun] = useState('');
   const [number, setNumber] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
 
   function handleSubmit() {
     if (!adjective || !noun || !number) {
-      setError('Please fill in all three fields');
+      setError(true);
       return;
     }
-    setError('');
+    setError(false);
     const paddedNumber = number.padStart(3, '0');
     window.location.href = `/${adjective}-${noun}-${paddedNumber}`;
   }
@@ -25,11 +27,12 @@ export default function RetrievePaste() {
   return (
     <div className="page page-retrieve">
       <div className="retrieve-panel">
+        {t.latinHint && <span className="hint">{t.latinHint}</span>}
         <div className="retrieve-inputs">
           <input
             type="text"
             className="retrieve-input"
-            placeholder="adjective"
+            placeholder={t.first}
             maxLength={30}
             value={adjective}
             onChange={(e) => setAdjective(e.target.value.replace(/[^a-z]/g, ''))}
@@ -43,7 +46,7 @@ export default function RetrievePaste() {
           <input
             type="text"
             className="retrieve-input"
-            placeholder="noun"
+            placeholder={t.second}
             maxLength={30}
             value={noun}
             onChange={(e) => setNoun(e.target.value.replace(/[^a-z]/g, ''))}
@@ -64,9 +67,9 @@ export default function RetrievePaste() {
           />
         </div>
         <button type="button" className="btn btn-accent retrieve-submit" onClick={handleSubmit}>
-          Get Paste
+          {t.get}
         </button>
-        {error && <p className="error-message">{error}</p>}
+        {error && <p className="error-message">{t.missing}</p>}
       </div>
     </div>
   );

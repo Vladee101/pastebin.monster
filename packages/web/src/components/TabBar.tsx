@@ -1,3 +1,4 @@
+import { useMessages } from '../i18n';
 export type Tab = 'retrieve' | 'create';
 
 interface TabBarProps {
@@ -6,6 +7,7 @@ interface TabBarProps {
 }
 
 export default function TabBar({ activeTab, onTabChange }: TabBarProps) {
+  const t = useMessages();
   return (
     <div className="tab-bar">
       <button
@@ -13,14 +15,14 @@ export default function TabBar({ activeTab, onTabChange }: TabBarProps) {
         className={`tab ${activeTab === 'retrieve' ? 'tab-active' : ''}`}
         onClick={() => onTabChange('retrieve')}
       >
-        Get Paste
+        {t.get}
       </button>
       <button
         type="button"
         className={`tab ${activeTab === 'create' ? 'tab-active' : ''}`}
         onClick={() => onTabChange('create')}
       >
-        Create Paste
+        {t.create}
       </button>
     </div>
   );
