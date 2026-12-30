@@ -1,0 +1,10 @@
+{
+  "buildCommand": "pnpm build:server && pnpm build:web",
+  "outputDirectory": "packages/web/dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" },
+    { "source": "/health", "destination": "/api" },
+    { "source": "/:slug([a-z]+-[a-z]+-[0-9]{3})", "destination": "/index.html" }
+  ],
+  "crons": [{ "path": "/api/cleanup", "schedule": "0 4 * * *" }]
+}

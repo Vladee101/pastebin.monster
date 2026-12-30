@@ -1,30 +1,28 @@
-import Database from 'better-sqlite3';
-import { mkdirSync, readFileSync } from 'fs';
-import { dirname, resolve } from 'path';
+import { createClient } from '@libsql/client';
 
-// Applied in order; the file's index + 1 is the user_version it leaves behind.
-// Append only — never reorder or edit a migration that has shipped.
-const MIGRATIONS = ['001-init.sql', '002-add-images.sql'];
+const { TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, VERCEL } = process.env;
+if (VERCEL && (!TURSO_DATABASE_URL || !TURSO_AUTH_TOKEN)) {
+  throw new Error('Missing Turso credentials');
+}
+export const db = createClient({
+  url: TURSO_DATABASE_URL || 'file:local.db',
+  authToken: TURSO_AUTH_TOKEN,
+});
 
-const dbPath = process.env.DB_PATH ?? resolve(__dirname, '../../data/pastes.db');
-
-mkdirSync(dirname(dbPath), { recursive: true });
-
-export const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
-
-// Zero freed pages on delete. Without this a deleted PNG stays intact in the
-// free list and carves straight back out of the file, which would break the
-// guarantee that expired pastes are unrecoverable. Under WAL the old page
-// images survive in pastes.db-wal until the next checkpoint.
-db.pragma('secure_delete = ON');
-
-const startVersion = db.pragma('user_version', { simple: true }) as number;
-
-for (let i = startVersion; i < MIGRATIONS.length; i++) {
-  const sql = readFileSync(resolve(__dirname, 'migrations', MIGRATIONS[i]), 'utf-8');
-  db.transaction(() => {
-    db.exec(sql);
-    db.pragma(`user_version = ${i + 1}`);
-  })();
+let ready: Promise<void> | undefined;
+export function initialize() {
+  return ready ??= db.executeMultiple(`
+    CREATE TABLE IF NOT EXISTS entries (
+      id TEXT PRIMARY KEY,
+      slug TEXT UNIQUE,
+      content TEXT NOT NULL DEFAULT '',
+      kind TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS entries_expiry ON entries(expires_at);
+  `).catch(error => {
+    ready = undefined;
+    throw error;
+  });
 }

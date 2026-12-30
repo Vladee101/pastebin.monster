@@ -1,0 +1,6 @@
+.env*
+.claude
+packages/server/data
+**/*.db*
+**/dist
+**/node_modules

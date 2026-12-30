@@ -4,15 +4,15 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc && node scripts/copy-migrations.js",
+    "build": "tsc",
     "start": "node dist/server.js"
   },
   "dependencies": {
-    "better-sqlite3": "^12.11.1",
-    "fastify": "^5.8.5"
+    "fastify": "^5.8.5",
+    "@vercel/blob": "^2.0.0",
+    "@libsql/client": "^0.17.0"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^24.13.2",
     "tsx": "^4.22.4",
     "typescript": "~6.0.3"

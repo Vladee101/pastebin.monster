@@ -1,17 +1,23 @@
-import type { Database } from 'better-sqlite3';
+import { del } from '@vercel/blob';
+import { db } from '../db/client';
 
-const CLEANUP_INTERVAL_MS = 60 * 1000;
+export const imagePath = (id: string) => 'pastes/' + id + '.png';
 
-export function startCleanupSweep(db: Database): void {
-  const deleteExpired = db.prepare('DELETE FROM pastes WHERE expires_at < ?');
-
-  const sweep = () => {
-    const result = deleteExpired.run(Date.now());
-    if (result.changes > 0) {
-      console.log(`[cleanup] deleted ${result.changes} expired pastes`);
-    }
-  };
-
-  sweep();
-  setInterval(sweep, CLEANUP_INTERVAL_MS);
+// Keep the expired row until Blob confirms deletion, so failures can be retried.
+export async function sweep() {
+  const now = Date.now();
+  await db.execute({
+    sql: "DELETE FROM entries WHERE kind='text' AND expires_at <= ?",
+    args: [now],
+  });
+  const { rows } = await db.execute({
+    sql: "SELECT id FROM entries WHERE kind='image' AND expires_at <= ? LIMIT 500",
+    args: [now],
+  });
+  if (!rows.length) return;
+  await del(rows.map(row => imagePath(String(row.id))));
+  await db.batch(rows.map(row => ({
+    sql: 'DELETE FROM entries WHERE id=? AND expires_at <= ?',
+    args: [row.id, now],
+  })), 'write');
 }

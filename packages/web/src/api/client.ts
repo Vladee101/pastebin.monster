@@ -1,3 +1,4 @@
+import { put } from '@vercel/blob/client';
 const BASE = '/api';
 
 export interface Paste {
@@ -32,10 +33,14 @@ export async function createPaste(content: string): Promise<{ slug: string }> {
 }
 
 export async function createImagePaste(image: Blob): Promise<{ slug: string }> {
+  const ticket = await fetch(`${BASE}/uploads`, { method: 'POST' });
+  if (!ticket.ok) throw new PasteError(ticket.status);
+  const { id, token, pathname } = await ticket.json();
+  await put(pathname, image, { access: 'private', contentType: 'image/png', token });
   const res = await fetch(`${BASE}/pastes`, {
     method: 'POST',
-    headers: { 'Content-Type': 'image/png' },
-    body: image,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ upload: id }),
   });
 
   if (res.status !== 201) {
