@@ -18,7 +18,8 @@ const en = {
   plain: 'Plain text',
   copyRaw: 'Copy raw link',
   lines: (n: number) => n + (n === 1 ? ' line' : ' lines'),
-  codeHint: 'Type the code or paste it into the first field',
+  codeHint: 'Enter the code or paste a code, link or Raw link into the first field',
+  invalidLink: 'Check the link and paste a Pastebin Monster or Raw link.',
   kb: 'KB',
   mb: 'MB',
   sizeError: (size: string) => `That image is ${size}. The limit is 5 MB.`,
@@ -70,7 +71,8 @@ const ru: typeof en = {
     const form = new Intl.PluralRules('ru').select(n);
     return n + (form === 'one' ? ' строка' : form === 'few' ? ' строки' : ' строк');
   },
-  codeHint: 'Введите код по частям или вставьте его целиком в первое поле',
+  codeHint: 'В первое поле можно вставить код, ссылку на запись или Raw-ссылку',
+  invalidLink: 'Проверьте ссылку на запись Pastebin Monster.',
   kb: 'КБ',
   mb: 'МБ',
   sizeError: (size: string) => `Размер изображения — ${size}. Максимум — 5 МБ.`,

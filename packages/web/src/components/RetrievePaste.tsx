@@ -1,4 +1,5 @@
 import { useMessages } from '../i18n';
+import { parsePasteCode } from '../pasteCode';
 import { useState, type ClipboardEvent } from 'react';
 
 function cleanWord(value: string) {
@@ -10,18 +11,24 @@ export default function RetrievePaste() {
   const [adjective, setAdjective] = useState('');
   const [noun, setNoun] = useState('');
   const [number, setNumber] = useState('');
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<'missing' | 'invalidLink' | null>(null);
 
   function handleCodePaste(event: ClipboardEvent<HTMLInputElement>) {
-    const text = event.clipboardData.getData('text/plain').trim().normalize('NFC').toLowerCase();
-    const match = text.match(/^([a-zа-яё]{1,30})-([a-zа-яё]{1,30})-(\d{3})$/);
-    if (!match) return;
+    const text = event.clipboardData.getData('text/plain');
+    const parts = parsePasteCode(text, window.location.host);
+    if (!parts) {
+      if (text.includes('/')) {
+        event.preventDefault();
+        setError('invalidLink');
+      }
+      return;
+    }
 
     event.preventDefault();
-    setAdjective(match[1]);
-    setNoun(match[2]);
-    setNumber(match[3]);
-    setError(false);
+    setAdjective(parts[0]);
+    setNoun(parts[1]);
+    setNumber(parts[2]);
+    setError(null);
   }
 
   const path = adjective && noun && number
@@ -35,9 +42,10 @@ export default function RetrievePaste() {
         action={path}
         target="_blank"
         rel="noopener noreferrer"
+        onChange={() => setError(null)}
         onSubmit={(event) => {
           if (!path) event.preventDefault();
-          setError(!path);
+          setError(path ? null : 'missing');
         }}
       >
         <span className="hint">{t.codeHint}</span>
@@ -81,7 +89,7 @@ export default function RetrievePaste() {
         <button type="submit" className="btn btn-accent retrieve-submit">
           {t.openInTab} <span aria-hidden="true">↗</span>
         </button>
-        {error && <p className="error-message">{t.missing}</p>}
+        {error && <p role="alert" className="error-message">{t[error]}</p>}
       </form>
     </div>
   );
