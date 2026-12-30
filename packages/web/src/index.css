@@ -19,6 +19,12 @@ body,
   height: 100%;
 }
 
+#root {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -56,7 +62,8 @@ a {
 }
 
 .page {
-  min-height: 100vh;
+  flex: 1;
+  min-height: 0;
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
@@ -68,6 +75,7 @@ a {
 /* Home — tabs */
 
 .languages {
+  width: 100%;
   max-width: 760px;
   margin: 0 auto;
   display: flex;
@@ -247,9 +255,15 @@ a {
 
 /* Create page */
 
+.paste-input,
+.paste-content {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
 .paste-input {
-  flex: 1;
-  min-height: 50vh;
   width: 100%;
   background: transparent;
   border: 1px solid var(--border);
@@ -257,7 +271,7 @@ a {
   font-size: 18px;
   line-height: 1.6;
   padding: 16px;
-  resize: vertical;
+  resize: none;
   outline: none;
 }
 
@@ -281,7 +295,7 @@ a {
 .image-preview {
   position: relative;
   flex: 1;
-  min-height: 50vh;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -292,7 +306,7 @@ a {
 
 .image-preview-thumb {
   max-width: 100%;
-  max-height: 60vh;
+  max-height: 100%;
   object-fit: contain;
 }
 
@@ -402,8 +416,6 @@ a {
 }
 
 .paste-content {
-  flex: 1;
-  min-height: 30vh;
   margin: 0 0 20px;
   padding: 20px;
   border: 1px solid var(--border);
@@ -416,7 +428,7 @@ a {
 
 .paste-image-frame {
   flex: 1;
-  min-height: 30vh;
+  min-height: 0;
   margin: 0 0 20px;
   padding: 20px;
   border: 1px solid var(--border);
@@ -427,7 +439,7 @@ a {
 
 .paste-image {
   max-width: 100%;
-  max-height: 65vh;
+  max-height: 100%;
   object-fit: contain;
 }
 
@@ -451,4 +463,35 @@ a {
 .not-found-message {
   color: var(--text-dim);
   font-size: 18px;
+}
+
+@media (max-height: 600px) {
+  .page {
+    padding-block: 8px;
+  }
+
+  .page-view .slug-display {
+    margin: 0;
+  }
+
+  .expiry-note,
+  .paste-content,
+  .paste-image-frame {
+    margin-bottom: 8px;
+  }
+
+  .create-footer {
+    margin-top: 8px;
+  }
+
+  .app-footer {
+    padding-block: 4px;
+  }
+
+  .retrieve-panel,
+  .done-panel,
+  .center-panel {
+    padding-bottom: 0;
+    gap: 8px;
+  }
 }

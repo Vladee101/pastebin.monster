@@ -128,7 +128,7 @@ export default function ViewPaste({ slug }: { slug: string }) {
           )}
         </div>
       ) : (
-        <pre className="paste-content">{paste!.content}</pre>
+        <pre className="paste-content" tabIndex={0}>{paste!.content}</pre>
       )}
 
       <div className="button-row">
