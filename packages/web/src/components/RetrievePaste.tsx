@@ -1,5 +1,5 @@
 import { useMessages } from '../i18n';
-import { useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useState, type ClipboardEvent } from 'react';
 
 function cleanWord(value: string) {
   return value.normalize('NFC').toLowerCase().replace(/[^a-zа-яё]/g, '');
@@ -24,25 +24,22 @@ export default function RetrievePaste() {
     setError(false);
   }
 
-  function handleSubmit() {
-    if (!adjective || !noun || !number) {
-      setError(true);
-      return;
-    }
-    setError(false);
-    const paddedNumber = number.padStart(3, '0');
-    window.location.href = `/${adjective}-${noun}-${paddedNumber}`;
-  }
-
-  function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') {
-      handleSubmit();
-    }
-  }
+  const path = adjective && noun && number
+    ? `/${adjective}-${noun}-${number.padStart(3, '0')}`
+    : undefined;
 
   return (
     <div className="page page-retrieve">
-      <div className="retrieve-panel">
+      <form
+        className="retrieve-panel"
+        action={path}
+        target="_blank"
+        rel="noopener noreferrer"
+        onSubmit={(event) => {
+          if (!path) event.preventDefault();
+          setError(!path);
+        }}
+      >
         <span className="hint">{t.codeHint}</span>
         <div className="retrieve-inputs">
           <input
@@ -53,7 +50,6 @@ export default function RetrievePaste() {
             value={adjective}
             onPaste={handleCodePaste}
             onChange={(e) => setAdjective(cleanWord(e.target.value))}
-            onKeyDown={handleKeyDown}
             autoCapitalize="none"
             autoCorrect="off"
             autoComplete="off"
@@ -67,7 +63,6 @@ export default function RetrievePaste() {
             maxLength={30}
             value={noun}
             onChange={(e) => setNoun(cleanWord(e.target.value))}
-            onKeyDown={handleKeyDown}
             autoCapitalize="none"
             autoCorrect="off"
             autoComplete="off"
@@ -80,14 +75,14 @@ export default function RetrievePaste() {
             maxLength={3}
             value={number}
             onChange={(e) => setNumber(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
-            onKeyDown={handleKeyDown}
+            inputMode="numeric"
           />
         </div>
-        <button type="button" className="btn btn-accent retrieve-submit" onClick={handleSubmit}>
-          {t.get}
+        <button type="submit" className="btn btn-accent retrieve-submit">
+          {t.openInTab} <span aria-hidden="true">↗</span>
         </button>
         {error && <p className="error-message">{t.missing}</p>}
-      </div>
+      </form>
     </div>
   );
 }
