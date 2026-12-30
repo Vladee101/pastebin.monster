@@ -1,3 +1,4 @@
+import TextPaste from './TextPaste';
 import { useMessages } from '../i18n';
 import { useEffect, useState } from 'react';
 import { deletePaste, getPaste, getPasteImage, type Paste } from '../api/client';
@@ -128,7 +129,7 @@ export default function ViewPaste({ slug }: { slug: string }) {
           )}
         </div>
       ) : (
-        <pre className="paste-content" tabIndex={0}>{paste!.content}</pre>
+        <TextPaste key={slug} slug={slug} content={paste!.content} initial={paste!.syntax ?? 'auto'} />
       )}
 
       <div className="button-row">

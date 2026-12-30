@@ -5,6 +5,7 @@ import { get } from '@vercel/blob';
 import { generateClientTokenFromReadWriteToken } from '@vercel/blob/client';
 import { db } from '../db/client';
 import { generateSlug } from '../lib/sluggen';
+import { isSyntax } from '../lib/syntax';
 import { imagePath, sweep } from '../lib/cleanup';
 
 const TTL = 300000;
@@ -29,8 +30,9 @@ export function registerPasteRoutes(app: FastifyInstance) {
     return { id, pathname, token };
   });
 
-  app.post<{ Body: { content?: string; upload?: string; language?: string } }>('/api/pastes', async (request, reply) => {
-    const { content, upload } = request.body ?? {};
+  app.post<{ Body: { content?: string; upload?: string; language?: string; syntax?: string } }>('/api/pastes', async (request, reply) => {
+    const { content, upload, syntax = 'auto' } = request.body ?? {};
+    if (!isSyntax(syntax)) return reply.code(400).send({ error: 'invalid syntax' });
     if (typeof upload === 'string') {
       const pending = await db.execute({
         sql: "SELECT id FROM entries WHERE id=? AND slug IS NULL AND kind='image' AND expires_at>?",
@@ -54,19 +56,31 @@ export function registerPasteRoutes(app: FastifyInstance) {
         sql: 'UPDATE OR IGNORE entries SET slug=?,created_at=?,expires_at=? WHERE id=? AND slug IS NULL AND expires_at>?',
         args: [slug, now, now + TTL, upload, now],
       } : {
-        sql: "INSERT OR IGNORE INTO entries(id,slug,content,kind,created_at,expires_at) VALUES (?,?,?,'text',?,?)",
-        args: [randomUUID(), slug, content!, now, now + TTL],
+        sql: "INSERT OR IGNORE INTO entries(id,slug,content,kind,syntax,created_at,expires_at) VALUES (?,?,?,'text',?,?,?)",
+        args: [randomUUID(), slug, content!, syntax, now, now + TTL],
       });
       if (result.rowsAffected) return reply.code(201).send({ slug });
     }
     return reply.code(409).send();
   });
 
+  app.get<Route>('/raw/:slug', async (request, reply) => {
+    reply.type('text/plain; charset=utf-8')
+      .header('X-Content-Type-Options', 'nosniff')
+      .header('Content-Security-Policy', "default-src 'none'; sandbox");
+    const { rows } = await db.execute({
+      sql: "SELECT content FROM entries WHERE slug=? AND kind='text' AND expires_at>?",
+      args: [request.params.slug, Date.now()],
+    });
+    if (!rows.length) return reply.code(404).send('Not found');
+    return reply.send(rows[0].content);
+  });
+
   app.get<Route>('/api/pastes/:slug', async (request, reply) => {
     const now = Date.now();
     const { rows } = await db.execute({
       sql: `UPDATE entries SET expires_at=MAX(expires_at,?) WHERE slug=? AND expires_at>?
-            RETURNING slug,content,kind,created_at,expires_at`,
+            RETURNING slug,content,kind,syntax,created_at,expires_at`,
       args: [now + TTL, request.params.slug, now],
     });
     return rows[0] ?? reply.code(404).send({ error: 'not found' });

@@ -415,15 +415,98 @@ a {
   margin: 0 0 24px;
 }
 
+.syntax-select {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 8px;
+  max-width: 65%;
+}
+
+.syntax-select:focus-visible,
+.paste-content:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+.code-toolbar, .source-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.code-toolbar {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.source-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 12px 0 18px;
+}
+
+.source-actions button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
 .paste-content {
-  margin: 0 0 20px;
-  padding: 20px;
+  display: grid;
+  grid-template-columns: max-content minmax(max-content, 1fr);
+  align-content: start;
+  margin: 0;
+  padding: 12px 0;
   border: 1px solid var(--border);
   color: var(--text);
-  font-size: 18px;
-  line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  font: 16px/1.6 'Courier New', Courier, monospace;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.paste-content code {
+  font: inherit;
+  padding-inline: 14px;
+}
+
+.line-numbers {
+  background: var(--bg);
+  position: sticky;
+  left: 0;
+  text-align: right;
+  color: var(--text-dim);
+  border-right: 1px solid var(--border);
+  padding-inline: 12px;
+  user-select: none;
+}
+
+.hljs-comment, .hljs-quote { color: #a097b5; }
+.hljs-keyword, .hljs-selector-tag, .hljs-name { color: var(--accent); }
+.hljs-string, .hljs-regexp, .hljs-addition { color: #a8dfae; }
+.hljs-number, .hljs-literal, .hljs-symbol, .hljs-meta { color: #c5a3ff; }
+.hljs-title, .hljs-attr, .hljs-section, .hljs-selector-class { color: #8ddafa; }
+.hljs-built_in, .hljs-type, .hljs-attribute { color: #ffcf82; }
+.hljs-variable, .hljs-deletion { color: #f7a2b9; }
+
+@media (max-width: 520px), (max-height: 600px) {
+  .page-view .btn, .create-footer .btn {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+
+  .source-actions {
+    font-size: 13px;
+    padding: 8px 0;
+    column-gap: 12px;
+  }
+
+  .paste-content { font-size: 14px; }
+  .line-numbers { padding-inline: 7px; }
+  .paste-content code { padding-inline: 8px; }
+  .page-view .slug-display { margin-top: 8px; }
 }
 
 .paste-image-frame {
@@ -475,7 +558,6 @@ a {
   }
 
   .expiry-note,
-  .paste-content,
   .paste-image-frame {
     margin-bottom: 8px;
   }

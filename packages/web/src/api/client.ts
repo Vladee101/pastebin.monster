@@ -1,3 +1,4 @@
+import type { Syntax } from '../../../server/src/lib/syntax';
 import type { Language } from '../i18n';
 import { put } from '@vercel/blob/client';
 const BASE = '/api';
@@ -5,6 +6,7 @@ const BASE = '/api';
 export interface Paste {
   slug: string;
   content: string;
+  syntax: Syntax;
   kind: 'text' | 'image';
   created_at: number;
   expires_at: number;
@@ -19,11 +21,11 @@ export class PasteError extends Error {
   }
 }
 
-export async function createPaste(content: string, language: Language): Promise<{ slug: string }> {
+export async function createPaste(content: string, language: Language, syntax: Syntax): Promise<{ slug: string }> {
   const res = await fetch(`${BASE}/pastes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content, language }),
+    body: JSON.stringify({ content, language, syntax }),
   });
 
   if (res.status !== 201) {

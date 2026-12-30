@@ -12,6 +12,12 @@ export function initialLanguage(): Language {
 }
 
 const en = {
+  syntax: 'Syntax highlighting',
+  auto: 'Auto-detect',
+  autoShort: 'Auto',
+  plain: 'Plain text',
+  copyRaw: 'Copy raw link',
+  lines: (n: number) => n + (n === 1 ? ' line' : ' lines'),
   codeHint: 'Type the code or paste it into the first field',
   kb: 'KB',
   mb: 'MB',
@@ -55,6 +61,15 @@ const en = {
 };
 
 const ru: typeof en = {
+  syntax: 'Подсветка синтаксиса',
+  auto: 'Автоопределение',
+  autoShort: 'Авто',
+  plain: 'Обычный текст',
+  copyRaw: 'Копировать Raw-ссылку',
+  lines: (n: number) => {
+    const form = new Intl.PluralRules('ru').select(n);
+    return n + (form === 'one' ? ' строка' : form === 'few' ? ' строки' : ' строк');
+  },
   codeHint: 'Введите код по частям или вставьте его целиком в первое поле',
   kb: 'КБ',
   mb: 'МБ',

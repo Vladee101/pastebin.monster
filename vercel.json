@@ -3,6 +3,7 @@
   "outputDirectory": "packages/web/dist",
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api" },
+    { "source": "/raw/:slug", "destination": "/api" },
     { "source": "/health", "destination": "/api" },
     { "source": "/:slug([^/]+-[^/]+-[0-9]{3})", "destination": "/index.html" }
   ],

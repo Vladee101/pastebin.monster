@@ -1,3 +1,5 @@
+import type { Syntax } from '../../../server/src/lib/syntax';
+import SyntaxSelect from './SyntaxSelect';
 import { LanguageContext, useMessages } from '../i18n';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createImagePaste, createPaste, PasteError } from '../api/client';
@@ -24,12 +26,13 @@ export default function CreatePaste() {
   const t = useMessages();
   const language = useContext(LanguageContext);
   const [content, setContent] = useState('');
+  const [syntax, setSyntax] = useState<Syntax>('auto');
   const [image, setImage] = useState<PendingImage | null>(null);
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const [slug, setSlug] = useState('');
   const [error, setError] = useState<'' | 'png' | 'invalid' | 'large' | 'failed' | number>('');
-  const [copied, setCopied] = useState<'link' | 'slug' | null>(null);
+  const [copied, setCopied] = useState<'link' | 'slug' | 'raw' | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -119,7 +122,7 @@ export default function CreatePaste() {
     setStatus('submitting');
     setError('');
     try {
-      const result = image ? await createImagePaste(image.blob, language) : await createPaste(content, language);
+      const result = image ? await createImagePaste(image.blob, language) : await createPaste(content, language, syntax);
       setSlug(result.slug);
       setStatus('done');
     } catch (err) {
@@ -133,6 +136,7 @@ export default function CreatePaste() {
   }
 
   function handleReset() {
+    setSyntax('auto');
     releaseObjectUrl();
     setImage(null);
     setContent('');
@@ -141,26 +145,35 @@ export default function CreatePaste() {
     setStatus('idle');
   }
 
-  function copy(text: string, which: 'link' | 'slug') {
-    navigator.clipboard.writeText(text);
-    setCopied(which);
-    setTimeout(() => setCopied(null), 1500);
+  async function copy(text: string, which: 'link' | 'slug' | 'raw') {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(which);
+      setTimeout(() => setCopied(null), 1500);
+    } catch {
+      window.prompt(which === 'raw' ? t.copyRaw : which === 'link' ? t.copyLink : t.copySlug, text);
+    }
   }
 
   if (status === 'done') {
-    const url = `pastebin.monster/${slug}`;
+    const url = `${window.location.host}/${slug}`;
     return (
       <div className="page page-create">
         <div className="done-panel">
           <div className="slug-display">{slug}</div>
           <div className="full-url">{url}</div>
           <div className="button-row">
-            <button type="button" className="btn btn-accent" onClick={() => copy(`https://${url}`, 'link')}>
+            <button type="button" className="btn btn-accent" onClick={() => copy(`${window.location.origin}/${slug}`, 'link')}>
               {copied === 'link' ? t.copied : t.copyLink}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => copy(slug, 'slug')}>
               {copied === 'slug' ? t.copied : t.copySlug}
             </button>
+            {!image && (
+              <button type="button" className="btn btn-ghost" onClick={() => copy(`${window.location.origin}/raw/${slug}`, 'raw')}>
+                {copied === 'raw' ? t.copied : t.copyRaw}
+              </button>
+            )}
           </div>
           <button type="button" className="btn btn-ghost" onClick={handleReset}>
             {t.another}
@@ -205,6 +218,7 @@ export default function CreatePaste() {
         />
       )}
       <div className="create-footer">
+        {!image && <SyntaxSelect value={syntax} onChange={setSyntax} disabled={status === 'submitting'} />}
         <span className="char-counter">
           {image ? (
             `PNG · ${image.width}×${image.height} · ${formatBytes(image.blob.size, t)}`
