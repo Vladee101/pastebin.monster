@@ -1,5 +1,5 @@
 import { useMessages } from '../i18n';
-import { useState, type KeyboardEvent } from 'react';
+import { useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 
 function cleanWord(value: string) {
   return value.normalize('NFC').toLowerCase().replace(/[^a-zа-яё]/g, '');
@@ -11,6 +11,18 @@ export default function RetrievePaste() {
   const [noun, setNoun] = useState('');
   const [number, setNumber] = useState('');
   const [error, setError] = useState(false);
+
+  function handleCodePaste(event: ClipboardEvent<HTMLInputElement>) {
+    const text = event.clipboardData.getData('text/plain').trim().normalize('NFC').toLowerCase();
+    const match = text.match(/^([a-zа-яё]{1,30})-([a-zа-яё]{1,30})-(\d{3})$/);
+    if (!match) return;
+
+    event.preventDefault();
+    setAdjective(match[1]);
+    setNoun(match[2]);
+    setNumber(match[3]);
+    setError(false);
+  }
 
   function handleSubmit() {
     if (!adjective || !noun || !number) {
@@ -39,6 +51,7 @@ export default function RetrievePaste() {
             placeholder={t.first}
             maxLength={30}
             value={adjective}
+            onPaste={handleCodePaste}
             onChange={(e) => setAdjective(cleanWord(e.target.value))}
             onKeyDown={handleKeyDown}
             autoCapitalize="none"
