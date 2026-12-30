@@ -14,6 +14,17 @@ test('text paste lifecycle and access checks', async t => {
     return '/api/pastes/' + response.json().slug;
   };
   const url = await create();
+  assert.match(url, /^\/api\/pastes\/[a-z]+-[a-z]+-\d{3}$/);
+  const ru = await app.inject({
+    method: 'POST', url: '/api/pastes', payload: { content: 'Привет', language: 'ru' },
+  });
+  assert.equal(ru.statusCode, 201);
+  const { slug } = ru.json();
+  assert.match(slug, /^[а-яё]+-[а-яё]+-\d{3}$/);
+  const ruUrl = '/api/pastes/' + encodeURIComponent(slug);
+  assert.equal((await app.inject(ruUrl)).json().content, 'Привет');
+  assert.equal((await app.inject({ method: 'DELETE', url: ruUrl })).statusCode, 204);
+  assert.equal((await app.inject(ruUrl)).statusCode, 404);
   await db.execute('UPDATE entries SET expires_at=' + (Date.now() + 5000));
   const meta = (await app.inject(url)).json();
   assert.equal(meta.content, 'hello');

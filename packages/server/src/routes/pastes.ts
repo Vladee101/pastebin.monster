@@ -29,7 +29,7 @@ export function registerPasteRoutes(app: FastifyInstance) {
     return { id, pathname, token };
   });
 
-  app.post<{ Body: { content?: string; upload?: string } }>('/api/pastes', async (request, reply) => {
+  app.post<{ Body: { content?: string; upload?: string; language?: string } }>('/api/pastes', async (request, reply) => {
     const { content, upload } = request.body ?? {};
     if (typeof upload === 'string') {
       const pending = await db.execute({
@@ -48,7 +48,7 @@ export function registerPasteRoutes(app: FastifyInstance) {
     }
     await sweep().catch(() => app.log.warn('Cleanup failed'));
     for (let attempt = 0; attempt < 5; attempt++) {
-      const slug = generateSlug();
+      const slug = generateSlug(request.body.language === 'ru' ? 'ru' : 'en');
       const now = Date.now();
       const result = await db.execute(typeof upload === 'string' ? {
         sql: 'UPDATE OR IGNORE entries SET slug=?,created_at=?,expires_at=? WHERE id=? AND slug IS NULL AND expires_at>?',

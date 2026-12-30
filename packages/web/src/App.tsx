@@ -36,6 +36,15 @@ function Home() {
   );
 }
 
+function parseSlug(path: string) {
+  try {
+    return decodeURIComponent(path).normalize('NFC').toLowerCase()
+      .match(/^\/([a-zа-яё]+-[a-zа-яё]+-\d{3})$/)?.[1];
+  } catch {
+    return undefined;
+  }
+}
+
 function App() {
   const [language, setLanguage] = useState(initialLanguage);
   useEffect(() => {
@@ -51,8 +60,8 @@ function App() {
   if (path === '/') {
     content = <Home />;
   } else {
-    const slugMatch = path.match(/^\/([a-z]+-[a-z]+-\d{3})$/);
-    content = slugMatch ? <ViewPaste slug={slugMatch[1]} /> : <NotFound />;
+    const slug = parseSlug(path);
+    content = slug ? <ViewPaste slug={slug} /> : <NotFound />;
   }
 
   return (

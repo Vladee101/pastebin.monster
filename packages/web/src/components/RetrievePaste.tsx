@@ -1,6 +1,10 @@
 import { useMessages } from '../i18n';
 import { useState, type KeyboardEvent } from 'react';
 
+function cleanWord(value: string) {
+  return value.normalize('NFC').toLowerCase().replace(/[^a-zа-яё]/g, '');
+}
+
 export default function RetrievePaste() {
   const t = useMessages();
   const [adjective, setAdjective] = useState('');
@@ -27,7 +31,7 @@ export default function RetrievePaste() {
   return (
     <div className="page page-retrieve">
       <div className="retrieve-panel">
-        {t.latinHint && <span className="hint">{t.latinHint}</span>}
+        <span className="hint">{t.codeHint}</span>
         <div className="retrieve-inputs">
           <input
             type="text"
@@ -35,7 +39,7 @@ export default function RetrievePaste() {
             placeholder={t.first}
             maxLength={30}
             value={adjective}
-            onChange={(e) => setAdjective(e.target.value.replace(/[^a-z]/g, ''))}
+            onChange={(e) => setAdjective(cleanWord(e.target.value))}
             onKeyDown={handleKeyDown}
             autoCapitalize="none"
             autoCorrect="off"
@@ -49,7 +53,7 @@ export default function RetrievePaste() {
             placeholder={t.second}
             maxLength={30}
             value={noun}
-            onChange={(e) => setNoun(e.target.value.replace(/[^a-z]/g, ''))}
+            onChange={(e) => setNoun(cleanWord(e.target.value))}
             onKeyDown={handleKeyDown}
             autoCapitalize="none"
             autoCorrect="off"

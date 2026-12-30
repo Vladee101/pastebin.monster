@@ -1,5 +1,5 @@
-import { useMessages } from '../i18n';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { LanguageContext, useMessages } from '../i18n';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createImagePaste, createPaste, PasteError } from '../api/client';
 
 const MAX_LENGTH = 50000;
@@ -22,6 +22,7 @@ function formatBytes(bytes: number, t: ReturnType<typeof useMessages>): string {
 
 export default function CreatePaste() {
   const t = useMessages();
+  const language = useContext(LanguageContext);
   const [content, setContent] = useState('');
   const [image, setImage] = useState<PendingImage | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -118,7 +119,7 @@ export default function CreatePaste() {
     setStatus('submitting');
     setError('');
     try {
-      const result = image ? await createImagePaste(image.blob) : await createPaste(content);
+      const result = image ? await createImagePaste(image.blob, language) : await createPaste(content, language);
       setSlug(result.slug);
       setStatus('done');
     } catch (err) {

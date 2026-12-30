@@ -12,7 +12,7 @@ export function initialLanguage(): Language {
 }
 
 const en = {
-  latinHint: '',
+  codeHint: 'Enter the code in English or Russian',
   kb: 'KB',
   mb: 'MB',
   sizeError: (size: string) => `That image is ${size}. The limit is 5 MB.`,
@@ -54,7 +54,7 @@ const en = {
 };
 
 const ru: typeof en = {
-  latinHint: 'Введите оба слова латиницей',
+  codeHint: 'Введите код на русском или английском',
   kb: 'КБ',
   mb: 'МБ',
   sizeError: (size: string) => `Размер изображения — ${size}. Максимум — 5 МБ.`,

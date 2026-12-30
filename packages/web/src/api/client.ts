@@ -1,3 +1,4 @@
+import type { Language } from '../i18n';
 import { put } from '@vercel/blob/client';
 const BASE = '/api';
 
@@ -18,11 +19,11 @@ export class PasteError extends Error {
   }
 }
 
-export async function createPaste(content: string): Promise<{ slug: string }> {
+export async function createPaste(content: string, language: Language): Promise<{ slug: string }> {
   const res = await fetch(`${BASE}/pastes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content }),
+    body: JSON.stringify({ content, language }),
   });
 
   if (res.status !== 201) {
@@ -32,7 +33,7 @@ export async function createPaste(content: string): Promise<{ slug: string }> {
   return res.json();
 }
 
-export async function createImagePaste(image: Blob): Promise<{ slug: string }> {
+export async function createImagePaste(image: Blob, language: Language): Promise<{ slug: string }> {
   const ticket = await fetch(`${BASE}/uploads`, { method: 'POST' });
   if (!ticket.ok) throw new PasteError(ticket.status);
   const { id, token, pathname } = await ticket.json();
@@ -40,7 +41,7 @@ export async function createImagePaste(image: Blob): Promise<{ slug: string }> {
   const res = await fetch(`${BASE}/pastes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ upload: id }),
+    body: JSON.stringify({ upload: id, language }),
   });
 
   if (res.status !== 201) {
